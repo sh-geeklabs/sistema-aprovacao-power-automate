@@ -1,0 +1,167 @@
+{
+  "name": "FluxoSolicitacaoReembolso",
+  "properties": {
+    "displayName": "Fluxo de Solicitação de Reembolso Multi-Etapas",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {},
+      "triggers": {
+        "When_an_item_is_created": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "OnNewItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://cronoslogisticscombr.sharepoint.com/sites/administrationteamgroup",
+              "table": "Solicitação de reembolso"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_Items_Usuarios_Sistema_Reembolso": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://cronoslogisticscombr.sharepoint.com/sites/administrationteamgroup",
+              "table": "Usuários Sistema Reembolso",
+              "filter": "EmailColaborador/Email eq '@{triggerOutputs()?['body/Author/Email']}'"
+            }
+          }
+        },
+        "Condition_Found_User": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              {
+                "length": "@body('Get_Items_Usuarios_Sistema_Reembolso')?['value']"
+              },
+              0
+            ]
+          },
+          "actions": {
+            "Send_Email_Not_Found": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmail",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "to": "udo.sell@cronoslogistics.com.br",
+                  "subject": "Cadastro necessário no fluxo de reembolso",
+                  "body": "O colaborador @{triggerOutputs()?['body/Author/DisplayName']} com e-mail @{triggerOutputs()?['body/Author/Email']} criou um item na lista 'Solicitação de reembolso', mas não consta na lista de referência 'Usuários Sistema Reembolso'. Favor realizar o cadastro."
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Condition_Is_Supervisor": {
+                "type": "If",
+                "expression": {
+                  "equals": [
+                    "@first(body('Get_Items_Usuarios_Sistema_Reembolso')?['value'])?['SupervisorCoordenador']",
+                    true
+                  ]
+                },
+                "actions": {
+                  "Approval_Step2": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_office365approval",
+                        "operationId": "Startandwaitforanapproval",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365approval"
+                      },
+                      "parameters": {
+                        "approvalType": "ApproveReject",
+                        "title": "Aprovação de reembolso (Etapa 2)",
+                        "assignedTo": [
+                          "matheus@cronoslogistics.com.br",
+                          "fabio@cronoslogistics.com.br"
+                        ],
+                        "details": "Solicitação criada por @{triggerOutputs()?['body/Author/DisplayName']}."
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {
+                    "Approval_Step1": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365approval",
+                          "operationId": "Startandwaitforanapproval",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365approval"
+                        },
+                        "parameters": {
+                          "approvalType": "ApproveReject",
+                          "title": "Aprovação de reembolso (Responsável direto)",
+                          "assignedTo": [
+                            "@first(body('Get_Items_Usuarios_Sistema_Reembolso')?['value'])?['EmailResponsavel']['Email']"
+                          ],
+                          "details": "Solicitação criada por @{triggerOutputs()?['body/Author/DisplayName']}."
+                        }
+                      }
+                    },
+                    "Approval_Step2_After_Resp": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365approval",
+                          "operationId": "Startandwaitforanapproval",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365approval"
+                        },
+                        "parameters": {
+                          "approvalType": "ApproveReject",
+                          "title": "Aprovação de reembolso (Etapa 2)",
+                          "assignedTo": [
+                            "matheus@cronoslogistics.com.br",
+                            "fabio@cronoslogistics.com.br"
+                          ],
+                          "details": "Solicitação criada por @{triggerOutputs()?['body/Author/DisplayName']}."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "shared_sharepointonline-to-map",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      },
+      "shared_office365": {
+        "connectionName": "shared_office365-to-map",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+        "tier": "NotSpecified"
+      },
+      "shared_office365approval": {
+        "connectionName": "shared_office365approval-to-map",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365approval",
+        "tier": "NotSpecified"
+      }
+    }
+  }
+}

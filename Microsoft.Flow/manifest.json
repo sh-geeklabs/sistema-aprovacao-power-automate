@@ -1,0 +1,15 @@
+{
+  "manifest": {
+    "name": "FluxoSolicitacaoReembolso",
+    "description": "Fluxo de Solicitação de Reembolso",
+    "publisher": {
+      "name": "Udo Sell Júnior"
+    },
+    "rootComponents": [
+      {
+        "type": "Microsoft.Flow/flow",
+        "id": "494f8b3b-7914-4323-a6f8-faede7942644"
+      }
+    ]
+  }
+}
