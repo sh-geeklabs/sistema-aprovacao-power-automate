@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml>
-  <Entities />
-  <Workflows />
-  <Dashboards />
-  <Templates />
-  <Reports />
-  <PluginAssemblies />
-  <ServiceEndpoints />
-  <SdkMessageProcessingSteps />
+<ImportExportXml version="9.1.0.643" SolutionPackageVersion="9.1" languagecode="1046" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Entities />
+<Roles />
+<Workflows />
+<FieldSecurityProfiles />
+<Templates />
+<EntityMaps />
+<EntityRelationships />
+<OrganizationSettings />
+<optionsets />
+<CustomControls />
+<SiteMap />
+<AppModules />
+<EntityDataProviders />
+<Dashboards />
+<Reports />
+<PluginAssemblies />
+<ServiceEndpoints />
+<SdkMessageProcessingSteps />
+<Languages>
+<Language>1046</Language>
+</Languages>
 </ImportExportXml>

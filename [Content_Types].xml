@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="xml" ContentType="text/xml"/>
+<Default Extension="xml" ContentType="application/octet-stream" />
+<Default Extension="json" ContentType="application/json" />
+<Override PartName="/solution.xml" ContentType="text/xml" />
+<Override PartName="/customizations.xml" ContentType="text/xml" />
+<Override PartName="/Microsoft.Flow/manifest.json" ContentType="application/json" />
+<Override PartName="/Microsoft.Flow/flows/494f8b3b-7914-4323-a6f8-faede7942644/definition.json" ContentType="application/json" />
+<Override PartName="/Microsoft.Flow/flows/494f8b3b-7914-4323-a6f8-faede7942644/displayName" ContentType="text/plain" />
 </Types>
